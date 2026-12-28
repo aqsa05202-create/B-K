@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pakistan Life 3D</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#111;color:white;font-family:Arial}
+canvas{display:block}
+#top{position:absolute;top:12px;left:12px;z-index:5}
+#city{background:#172532;color:white;padding:11px;border:2px solid #e9b53e;border-radius:9px;font-size:16px}
+#info{background:#172532dd;padding:10px;margin-top:7px;border-radius:9px;line-height:1.5}
+#controls{position:absolute;bottom:20px;width:100%;display:flex;justify-content:space-between;padding:0 14px;z-index:5;pointer-events:none}
+.group{display:flex;gap:7px;align-items:end;pointer-events:auto}
+button{border:0;border-radius:13px;background:#e8b33e;color:#171717;font-size:19px;font-weight:bold;padding:17px;min-width:55px;touch-action:none}
+#car{background:#2375aa;color:white;padding:18px}
+#help{position:absolute;bottom:110px;left:12px;background:#172532dd;padding:9px;border-radius:8px;font-size:12px}
+</style>
+</head>
+<body>
+<div id="top">
+<select id="city">
+<option>Karachi</option><option>Lahore</option>
+<option>Islamabad</option><option>Larkana</option>
+<option>Hyderabad</option><option>Sukkur</option>
+<option>Multan</option><option>Quetta</option>
+<option>Peshawar</option><option>Gwadar</option>
+<option>Hunza</option><option>Skardu</option>
+</select>
+<div id="info">PAKISTAN LIFE 3D<br>Loading city...</div>
+</div>
+<div id="help">WASD / Arrows: Move<br>SHIFT: Run<br>V: Enter / Exit car</div>
+<div id="controls">
+<div class="group">
+<button id="left">◀</button><button id="forward">▲</button>
+<button id="back">▼</button><button id="right">▶</button>
+</div>
+<div class="group"><button id="car">CAR</button></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9db8c8);
+scene.fog=new THREE.Fog(0x9db8c8,75,260);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x59634a,2));
+const sun=new THREE.DirectionalLight(0xfff1d6,2.2);
+sun.position.set(-35,70,35); sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024); scene.add(sun);
+const material=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
+const green=material(0x586d47), asphalt=material(0x292d30);
+const yellow=material(0xffd96a), skin=material(0xc68d67);
+const dark=material(0x222529), glass=material(0x7eabbc,.35);
+function box(parent,w,h,d,mat,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true;
+ parent.add(m); return m;
+}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),green);
+ground.rotation.x=-Math.PI/2; ground.position.y=-.08;
+ground.receiveShadow=true; scene.add(ground);
+box(scene,20,.1,700,asphalt,0,0,0);
+for(let z=-340;z<350;z+=12) box(scene,.18,.025,5,yellow,0,.07,z);
+for(let x of [-10,10]) box(scene,.35,.08,700,material(0xb9b6a7),x,.08,0);
+for(let z of [-100,100]) box(scene,170,.08,12,asphalt,0,.01,z);
+const buildingColors=[0xb7a18b,0xb9b6a9,0x999f9b,0xc2aa8d,0x9aabb0,0xd0c4ac];
+const cityObjects=[];
+function createBuilding(x,z){
+ const w=8+Math.random()*8,d=9+Math.random()*9,h=9+Math.random()*27;
+ const building=new THREE.Group(); building.position.set(x,0,z);
+ box(building,w,h,d,material(buildingColors[Math.floor(Math.random()*buildingColors.length)]),0,h/2,0);
+ box(building,w+.4,.35,d+.4,material(0x55595a),0,h,0);
+ for(let y=2;y<h-1;y+=3) for(let xx=-w/2+1.3;xx<w/2-1;xx+=2.5)
+  box(building,1.1,1.25,.07,glass,xx,y,d/2+.04);
+ box(building,1.5,2.8,.1,material(0x51483b),0,1.4,d/2+.1);
+ scene.add(building); cityObjects.push(building);
+}
+function createStreetlight(x,z){
+ const g=new THREE.Group(); g.position.set(x,0,z);
+ box(g,.17,7,.17,dark,0,3.5,0);
+ box(g,1.5,.15,.15,dark,x<0?.6:-.6,6.7,0);
+ box(g,.7,.15,.5,material(0xffedb2),x<0?1.2:-1.2,6.7,0);
+ scene.add(g); cityObjects.push(g);
+}
+function createTree(x,z){
+ const g=new THREE.Group();
+ box(g,.7,3,.7,material(0x63462d),0,1.5,0);
+ const crown=new THREE.Mesh(new THREE.SphereGeometry(2,9,8),material(0x315e39));
+ crown.position.y=4; g.add(crown); g.position.set(x,0,z);
+ scene.add(g); cityObjects.push(g);
+}
+function buildCity(){
+ cityObjects.forEach(o=>scene.remove(o)); cityObjects.length=0;
+ for(let z=-290;z<300;z+=27){
+  createBuilding(-19-Math.random()*8,z); createBuilding(19+Math.random()*8,z-10);
+  createStreetlight(-11,z); createStreetlight(11,z-12);
+  if(z%54===0){createTree(-34,z+8);createTree(34,z-8);}
+ }
+}
+buildCity();
+const player=new THREE.Group(), torso=new THREE.Group();
+box(torso,1.05,1.3,.55,material(0x244e36),0,0,0);
+box(torso,1.1,.22,.58,material(0x315c42),0,.48,0);
+torso.position.y=1.85; player.add(torso);
+const headGroup=new THREE.Group();
+const head=new THREE.Mesh(new THREE.SphereGeometry(.32,20,16),skin);
+head.scale.set(1,1.15,.95); head.position.y=2.85; player.add(headGroup); headGroup.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.325,16,10),material(0x25201b));
+hair.scale.set(1,.45,1); hair.position.set(0,3.08,0); headGroup.add(hair);
+box(player,.3,.28,.3,skin,0,2.55,0);
+const arms=[];
+for(let side of [-1,1]){
+ const pivot=new THREE.Group(); pivot.position.set(side*.68,2.35,0);
+ box(pivot,.28,.85,.32,material(0x244e36),0,-.4,0);
+ const hand=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),skin);
+ hand.position.y=-.88; pivot.add(hand); player.add(pivot); arms.push(pivot);
+}
+const legs=[];
+for(let side of [-1,1]){
+ const pivot=new THREE.Group(); pivot.position.set(side*.29,1.15,0);
+ box(pivot,.38,.95,.42,material(0x343d42),0,-.42,0);
+ box(pivot,.4,.2,.65,dark,0,-.91,-.08);
+ player.add(pivot); legs.push(pivot);
+}
+scene.add(player);
+function createCar(color){
+ const car=new THREE.Group();
+ box(car,2.3,.7,4,material(color),0,.9,0);
+ box(car,1.8,.8,2,glass,0,1.6,-.25);
+ box(car,2.05,.12,1.7,material(color),0,2,-.25);
+ for(let x of [-1.2,1.2]) for(let z of [-1.3,1.3]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.28,16),dark);
+  wheel.rotation.z=Math.PI/2; wheel.position.set(x,.45,z); car.add(wheel);
+ }
+ for(let x of [-.8,.8]) box(car,.4,.22,.08,yellow,x,.95,2.04);
+ scene.add(car); return car;
+}
+const myCar=createCar(0x1766aa); myCar.visible=false;
+const traffic=[];
+for(let i=0;i<7;i++){
+ const colors=[0xb72c24,0xd6d2c7,0x238044,0xd5a92e];
+ const c=createCar(colors[i%4]); c.scale.set(.72,.72,.72);
+ c.position.set(i%2===0?-5:5,0,-100+i*38);
+ traffic.push(c);
+}
+const keys={};
+function hold(id,key){
+ const b=document.getElementById(id);
+ b.addEventListener("pointerdown",e=>{
+  e.preventDefault(); keys[key]=true; b.setPointerCapture(e.pointerId);
+ });
+ ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>keys[key]=false));
+}
+hold("left","ArrowLeft"); hold("right","ArrowRight");
+hold("forward","ArrowUp"); hold("back","ArrowDown");
+addEventListener("keydown",e=>{keys[e.key]=true;if(e.key.toLowerCase()==="v")toggleCar();});
+addEventListener("keyup",e=>keys[e.key]=false);
+let driving=false,speed=0,walkTime=0;
+function toggleCar(){
+ if(!driving){
+  myCar.position.copy(player.position); myCar.rotation.y=player.rotation.y;
+  myCar.visible=true; player.visible=false; driving=true;
+ }else{
+  player.position.copy(myCar.position); player.rotation.y=myCar.rotation.y;
+  myCar.visible=false; player.visible=true; driving=false;
+ }
+}
+document.getElementById("car").onclick=toggleCar;
+document.getElementById("city").onchange=e=>{
+ document.getElementById("info").innerHTML="PAKISTAN LIFE 3D<br>"+e.target.value+"<br>Open World Explorer";
+ player.position.set(0,0,0); myCar.position.set(0,0,0); buildCity();
+};
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ const forward=keys.ArrowUp||keys.w||keys.W, backward=keys.ArrowDown||keys.s||keys.S;
+ const left=keys.ArrowLeft||keys.a||keys.A, right=keys.ArrowRight||keys.d||keys.D;
+ const running=keys.Shift, obj=driving?myCar:player, moving=forward||backward;
+ if(left)obj.rotation.y+=dt*(driving?1.6:2.2);
+ if(right)obj.rotation.y-=dt*(driving?1.6:2.2);
+ if(driving){
+  speed+=(forward?18:backward?-10:0)*dt; speed*=.985;
+  speed=Math.max(-8,Math.min(25,speed));
+  obj.position.x-=Math.sin(obj.rotation.y)*speed*dt;
+  obj.position.z-=Math.cos(obj.rotation.y)*speed*dt;
+ }else{
+  speed=0; const walkSpeed=running?8:4;
+  if(forward){obj.position.x-=Math.sin(obj.rotation.y)*walkSpeed*dt;obj.position.z-=Math.cos(obj.rotation.y)*walkSpeed*dt;}
+  if(backward){obj.position.x+=Math.sin(obj.rotation.y)*walkSpeed*.6*dt;obj.position.z+=Math.cos(obj.rotation.y)*walkSpeed*.6*dt;}
+  walkTime+=dt*(running?13:8);
+  legs[0].rotation.x=moving?Math.sin(walkTime)*.65:0;
+  legs[1].rotation.x=moving?-Math.sin(walkTime)*.65:0;
+  arms[0].rotation.x=moving?-Math.sin(walkTime)*.5:0;
+  arms[1].rotation.x=moving?Math.sin(walkTime)*.5:0;
+  torso.position.y=1.85+(moving?Math.abs(Math.sin(walkTime))*.045:0);
+ }
+ obj.position.x=Math.max(-120,Math.min(120,obj.position.x));
+ obj.position.z=Math.max(-330,Math.min(330,obj.position.z));
+ traffic.forEach(c=>{c.position.z+=dt*9;if(c.position.z>330)c.position.z=-330;});
+ const desired=new THREE.Vector3(obj.position.x+Math.sin(obj.rotation.y)*9,5.2,obj.position.z+Math.cos(obj.rotation.y)*9);
+ camera.position.lerp(desired,.09); camera.lookAt(obj.position.x,1.5,obj.position.z);
+ document.getElementById("info").innerHTML="PAKISTAN LIFE 3D<br>"+document.getElementById("city").value+"<br>"+(driving?"Driving | Speed: "+Math.round(Math.abs(speed)*4)+" km/h":"Walking");
+ renderer.render(scene,camera);
+}
+animate();
+addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
