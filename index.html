@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Pakistan Life 3D — V5</title>
+<title>Pakistan Life 3D — V6</title>
 <style>
 :root{--glass:rgba(8,16,25,.78);--line:rgba(255,255,255,.18);--gold:#f7c84b}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:system-ui,Arial}
@@ -30,7 +30,7 @@ button:active{transform:scale(.97);background:#3b566c}select{width:100%}
 </head>
 <body>
 <div id="game"></div>
-<div id="top"><div id="brand" class="panel">PAKISTAN LIFE 3D <small>OPEN WORLD • MOBILE EDITION V5</small></div><div id="stats" class="panel">CITY: <span id="cityLabel">KARACHI</span><br>MODE: <span id="modeLabel">ON FOOT</span> · <span id="speed">0</span> KM/H<br>CASH: Rs <span id="cash">5000</span></div></div>
+<div id="top"><div id="brand" class="panel">PAKISTAN LIFE 3D <small>OPEN WORLD • MOBILE EDITION V6</small></div><div id="stats" class="panel">CITY: <span id="cityLabel">KARACHI</span><br>MODE: <span id="modeLabel">ON FOOT</span> · <span id="speed">0</span> KM/H<br>CASH: Rs <span id="cash">5000</span></div></div>
 <div id="menu" class="panel">
 <select id="city">
 <option>Karachi</option><option>Lahore</option><option>Islamabad</option><option>Larkana</option><option>Hyderabad</option><option>Sukkur</option><option>Multan</option><option>Quetta</option><option>Peshawar</option><option>Gwadar</option><option>Hunza</option><option>Skardu</option>
@@ -38,7 +38,7 @@ button:active{transform:scale(.97);background:#3b566c}select{width:100%}
 <button id="day">☀ Day / Night</button><button id="weather">🌤 Weather: Clear</button><button id="reset">↻ Reset Position</button>
 </div>
 <div id="vitals" class="panel" style="position:fixed;left:10px;top:220px;padding:8px 10px;font-size:10px;min-width:142px;line-height:1.8">HEALTH <span id="health">100</span>%<br>STAMINA <span id="stamina">100</span>%<br>WANTED <span id="wanted">☆☆☆☆☆</span></div>
-<div id="mission" class="panel"><b>MISSION: CITY EXPLORER</b><p id="missionText">Explore the city and reach the glowing checkpoint.</p><p>REWARD: Rs 500</p><p>Distance: <span id="distance">—</span> m</p></div>
+<div id="mission" class="panel"><b>MISSION: CITY EXPLORER</b><p id="missionText">Explore the city and reach the glowing checkpoint.</p><p>REWARD: Rs 500</p><p>POLICE: <span id="policeState">PATROLLING</span></p><p>Distance: <span id="distance">—</span> m</p></div>
 <canvas id="map" width="220" height="220"></canvas>
 <div id="controls">
 <button class="ctrl" data-key="forward" style="grid-column:2">▲</button>
@@ -46,7 +46,7 @@ button:active{transform:scale(.97);background:#3b566c}select{width:100%}
 <button class="ctrl" data-key="back" style="grid-column:2;grid-row:2">▼</button>
 <button class="ctrl" data-key="right" style="grid-column:3;grid-row:2">▶</button>
 </div>
-<div id="actions"><button id="run">🏃 RUN</button><button id="enter">🚗 ENTER</button><button id="horn">📢 HORN</button><button id="brake">🛑 BRAKE</button><button id="jump">⬆ JUMP</button></div>
+<div id="actions"><button id="run">🏃 RUN</button><button id="enter">🚗 ENTER</button><button id="horn">📢 HORN</button><button id="brake">🛑 BRAKE</button><button id="jump">⬆ JUMP</button><button id="hide">👤 HIDE</button></div>
 <div id="toast" class="panel"></div><div id="help">Hold arrows to move • ENTER to drive • drag screen to look around</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -93,6 +93,17 @@ player.position.set(0,0,4);
 const car=new THREE.Group();scene.add(car);
 box(2.2,.75,4,mat(0x1474c4),0,.85,0,car);box(1.7,.75,1.9,mat(0x9bc5d7,.3),0,1.55,-.25,car);
 for(let x of [-1,1])for(let z of [-1.35,1.35]){let wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,14),mat(0x17191c));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);car.add(wheel)}
+const policeCars=[];
+for(let i=0;i<3;i++){
+ const p=new THREE.Group();
+ box(1.9,.72,3.4,mat(0xe9edf0),0,.72,0,p);
+ box(1.35,.55,1.35,mat(0x91b5c8,.25),0,1.32,-.15,p);
+ box(.72,.18,.32,mat(0x17212b),0,1.72,-.15,p);
+ const red=box(.28,.16,.18,mat(0xff2424),-.22,1.78,-.15,p);
+ const blue=box(.28,.16,.18,mat(0x247bff),.22,1.78,-.15,p);
+ p.userData={active:false,red,blue,phase:Math.random()*6};
+ p.visible=false;scene.add(p);policeCars.push(p);
+}
 const traffic=[];for(let i=0;i<10;i++){let t=new THREE.Group();box(1.7,.7,3,mat([0xb83d35,0xe2e0d4,0x3d8b60,0xd3a12e][i%4]),0,.65,0,t);box(1.25,.55,1.2,mat(0x9dbbc9),0,1.2,-.2,t);t.position.set((i%2?1:-1)*14,0,-100+i*23);t.userData.v=.11+(i%3)*.035;scene.add(t);traffic.push(t)}
 let checkpoint=new THREE.Mesh(new THREE.TorusGeometry(3.2,.35,10,32),new THREE.MeshBasicMaterial({color:0xffd52a}));checkpoint.position.set(38,2,-34);scene.add(checkpoint);
 let driving=false,running=false,night=false,rain=false,cash=5000,heading=0,speed=0,walkT=0,camYaw=0,camPitch=.25,toastTimer=0;
@@ -119,13 +130,14 @@ document.querySelector('#enter').onclick=()=>{driving=!driving;if(driving){car.p
 document.querySelector('#horn').onclick=()=>{toast('PAA PAA!  📢');};
 document.querySelector('#brake').onpointerdown=()=>{speed=0;toast('Brake applied')};
 document.querySelector('#jump').onclick=()=>{if(!driving&&onGround){jumpV=7.2;onGround=false}};
+document.querySelector('#hide').onclick=()=>{if(!driving){if(wanted>0){wanted=Math.max(0,wanted-1);refreshVitals();toast('You hid from police. Wanted level reduced.')}else toast('No police are looking for you.')}else toast('Exit the car to hide')};
 
 document.querySelector('#day').onclick=()=>{night=!night;scene.background=new THREE.Color(night?0x071326:0x87b9dc);scene.fog.color.copy(scene.background);sun.intensity=night?.35:2.3;scene.add(new THREE.AmbientLight(0x8da9ff,night?.45:0));toast(night?'Night mode':'Day mode')};
 document.querySelector('#weather').onclick=()=>{rain=!rain;toast(rain?'Rain effect mode ON':'Clear weather')};
 document.querySelector('#reset').onclick=()=>{player.position.set(0,0,4);car.position.set(0,0,4);speed=0;toast('Position reset')};
 document.querySelector('#city').onchange=e=>{buildCity(e.target.value);document.querySelector('#cityLabel').textContent=e.target.value.toUpperCase();checkpoint.position.set(38,2,-34);toast(e.target.value+' loaded — explore!')};
 let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging){camYaw-=(e.clientX-lastX)*.006;camPitch=Math.max(-.1,Math.min(.8,camPitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY}});
-addEventListener('keydown',e=>{let map={w:'forward',arrowup:'forward',s:'back',arrowdown:'back',a:'left',arrowleft:'left',d:'right',arrowright:'right',shift:'run'};if(map[e.key.toLowerCase()])keys[map[e.key.toLowerCase()]]=true;if(e.key.toLowerCase()==='e')document.querySelector('#enter').click();if(e.key.toLowerCase()==='h')document.querySelector('#horn').click();if(e.key.toLowerCase()===' ')document.querySelector('#jump').click()});
+addEventListener('keydown',e=>{let map={w:'forward',arrowup:'forward',s:'back',arrowdown:'back',a:'left',arrowleft:'left',d:'right',arrowright:'right',shift:'run'};if(map[e.key.toLowerCase()])keys[map[e.key.toLowerCase()]]=true;if(e.key.toLowerCase()==='e')document.querySelector('#enter').click();if(e.key.toLowerCase()==='h')document.querySelector('#horn').click();if(e.key.toLowerCase()===' ')document.querySelector('#jump').click();if(e.key.toLowerCase()==='g')document.querySelector('#hide').click()});
 addEventListener('keyup',e=>{let map={w:'forward',arrowup:'forward',s:'back',arrowdown:'back',a:'left',arrowleft:'left',d:'right',arrowright:'right',shift:'run'};if(map[e.key.toLowerCase()])keys[map[e.key.toLowerCase()]]=false});
 const mapctx=document.querySelector('#map').getContext('2d');
 function updateMap(){mapctx.clearRect(0,0,220,220);mapctx.fillStyle='#0a1824';mapctx.fillRect(0,0,220,220);mapctx.strokeStyle='#788995';mapctx.lineWidth=7;for(let i=0;i<9;i++){let p=12+i*24;mapctx.beginPath();mapctx.moveTo(p,0);mapctx.lineTo(p,220);mapctx.stroke();mapctx.beginPath();mapctx.moveTo(0,p);mapctx.lineTo(220,p);mapctx.stroke()}let p=driving?car.position:player.position;mapctx.fillStyle='#ffdf3d';mapctx.beginPath();mapctx.arc(110+p.x*.7,110+p.z*.7,6,0,7);mapctx.fill();mapctx.fillStyle='#35db89';mapctx.beginPath();mapctx.arc(110+checkpoint.position.x*.7,110+checkpoint.position.z*.7,5,0,7);mapctx.fill()}
@@ -133,6 +145,36 @@ const clock=new THREE.Clock();
 function addWanted(level=1){
  wanted=Math.min(5,wanted+level);crimeCooldown=18;refreshVitals();
  toast('POLICE ALERT! Wanted level '+wanted);
+}
+function updatePolice(dt, target){
+ const activeCount = wanted===0 ? 0 : Math.min(3, Math.ceil(wanted/2));
+ let chasing=0;
+ for(let i=0;i<policeCars.length;i++){
+   const p=policeCars[i];
+   if(i>=activeCount){p.visible=false;p.userData.active=false;continue}
+   if(!p.userData.active){
+     const angle=Math.random()*Math.PI*2;
+     p.position.set(target.x+Math.cos(angle)*(32+i*8),0,target.z+Math.sin(angle)*(32+i*8));
+     p.userData.active=true;
+   }
+   p.visible=true;chasing++;
+   const dx=target.x-p.position.x,dz=target.z-p.position.z;
+   const dist=Math.hypot(dx,dz);
+   const desired=Math.atan2(dx,dz);
+   let delta=((desired-p.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+   p.rotation.y+=THREE.MathUtils.clamp(delta,-dt*1.6,dt*1.6);
+   const pace=(0.12+wanted*.045)*dt*60;
+   if(dist>3){p.position.x+=Math.sin(p.rotation.y)*pace;p.position.z+=Math.cos(p.rotation.y)*pace}
+   p.userData.phase+=dt*10;
+   const flash=Math.sin(p.userData.phase)>0;
+   p.userData.red.material.color.setHex(flash?0xff2020:0x5c1010);
+   p.userData.blue.material.color.setHex(flash?0x102d66:0x247bff);
+   if(dist<3.4 && crimeCooldown<=0){
+     health=Math.max(0,health-(8+wanted*2)*dt);
+     if(health<=0){health=100;wanted=0;cash=Math.max(0,cash-250);document.querySelector('#cash').textContent=cash;policeCars.forEach(q=>{q.visible=false;q.userData.active=false});toast('BUSTED! Hospital fee Rs 250');}
+   }
+ }
+ document.querySelector('#policeState').textContent=chasing?'CHASING 🚨':'PATROLLING';
 }
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04),obj=driving?car:player;
  let forward=(keys.forward?1:0)-(keys.back?1:0),turn=(keys.left?1:0)-(keys.right?1:0);
@@ -156,6 +198,7 @@ function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta
    if(Math.abs(npc.position.x)>120||Math.abs(npc.position.z)>120){npc.position.set((Math.random()-.5)*180,0,(Math.random()-.5)*180)}
  }
  if(crimeCooldown>0)crimeCooldown-=dt;else if(wanted>0&&Math.random()<dt*.025){wanted--;refreshVitals()}
+ updatePolice(dt,target);
  refreshVitals();
  // prevent leaving the playable district
  obj.position.x=THREE.MathUtils.clamp(obj.position.x,-118,118);obj.position.z=THREE.MathUtils.clamp(obj.position.z,-118,118);

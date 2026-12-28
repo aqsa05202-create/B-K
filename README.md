@@ -1,25 +1,35 @@
-# PAKISTAN LIFE 3D — V5
+# PAKISTAN LIFE 3D — V6
 
-Mobile-friendly GTA-inspired open-world browser prototype.
+GTA-inspired mobile browser open-world prototype.
 
-## V5 additions
-- Pedestrian NPCs that wander around the city and react to nearby vehicles
-- Health, stamina and five-level wanted-star HUD
-- Jump action for the player
-- Basic wanted-level cooldown/decay and collision consequences
-- Includes the V4 systems: vehicle driving, traffic, city selection, checkpoints, cash, minimap, day/night, weather toggle and touch controls
+## V6 additions
+- Three police patrol cars with flashing red/blue lights
+- Police activate and chase the player when wanted stars are active
+- Police proximity drains player health
+- Five-star wanted system now controls the number of pursuing police vehicles
+- HIDE action reduces one wanted star while on foot
+- BUSTED state resets health and clears wanted level with a Rs 250 cash penalty
+
+## Included from earlier versions
+- Procedurally generated city blocks for 12 selectable Pakistan city names
+- Third-person player with walk/run/jump and stamina
+- Driveable car, traffic vehicles, braking, horn and basic collision
+- Pedestrian NPCs, health, wanted HUD
+- Checkpoint missions and cash rewards
+- Minimap, day/night toggle, weather toggle, touch and keyboard controls
 
 ## Run
-Upload the `pakistan-life-3d` folder contents to GitHub and enable GitHub Pages from the `main` branch, root folder. Open the published page in Chrome. Internet is required for the Three.js CDN.
+Upload the `pakistan-life-3d` folder to GitHub and enable GitHub Pages (main branch, root). Open the published page in Chrome. Internet is required for Three.js from jsDelivr.
 
 ## Controls
-- Touch arrows or WASD / arrow keys: move
+- Touch arrows / WASD / arrow keys: move
 - RUN / Shift: run
 - JUMP / Space: jump
-- ENTER / E: enter or exit vehicle
+- ENTER / E: enter or exit car
 - HORN / H: horn
-- BRAKE: brake vehicle
-- Drag the game view: rotate camera
+- BRAKE: brake
+- HIDE / G: try to lose one wanted star on foot
+- Drag game view: rotate camera
 
-## Development note
-This is still an evolving prototype. The city blocks are procedurally generated and city selection changes the generated layout; these are not yet accurate real-world Pakistan maps. NPCs and wanted levels are simplified gameplay systems, not full GTA V-scale AI. GTA V-level realism requires substantial original 3D assets, animation, audio, map data and optimization.
+## Important
+This is a prototype, not GTA V. City blocks are generated placeholders rather than accurate geographic Pakistan maps. Police and pedestrian behavior are simplified gameplay AI. Realistic GTA-scale visuals and world simulation require original high-quality 3D models, animation, audio, map data and significant optimization.
