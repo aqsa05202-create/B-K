@@ -1,29 +1,25 @@
-# PAKISTAN LIFE 3D — V4
+# PAKISTAN LIFE 3D — V5
 
-A mobile-friendly browser prototype of a Pakistan-themed 3D open-world game.
+Mobile-friendly GTA-inspired open-world browser prototype.
+
+## V5 additions
+- Pedestrian NPCs that wander around the city and react to nearby vehicles
+- Health, stamina and five-level wanted-star HUD
+- Jump action for the player
+- Basic wanted-level cooldown/decay and collision consequences
+- Includes the V4 systems: vehicle driving, traffic, city selection, checkpoints, cash, minimap, day/night, weather toggle and touch controls
 
 ## Run
-- Upload the contents of this ZIP to a GitHub repository.
-- Enable GitHub Pages (Settings → Pages → Deploy from branch → main / root).
-- Open the published page in Chrome. Internet is required for the Three.js CDN.
-
-## V4 features
-- 12 selectable Pakistan city labels / themed generated city layouts
-- Third-person character with walk/run animation
-- Driveable car with steering, acceleration, reverse and brake
-- Traffic vehicles and basic collision response
-- Day/night toggle and weather mode toggle
-- Minimap, cash counter and repeatable checkpoint mission
-- Touch controls and keyboard controls; drag screen to rotate camera
-- Enter/exit vehicle, horn, reset position
+Upload the `pakistan-life-3d` folder contents to GitHub and enable GitHub Pages from the `main` branch, root folder. Open the published page in Chrome. Internet is required for the Three.js CDN.
 
 ## Controls
 - Touch arrows or WASD / arrow keys: move
-- RUN button or Shift: run
-- ENTER button or E: enter / exit car
-- H or HORN button: horn
-- BRAKE button: stop the car
+- RUN / Shift: run
+- JUMP / Space: jump
+- ENTER / E: enter or exit vehicle
+- HORN / H: horn
+- BRAKE: brake vehicle
 - Drag the game view: rotate camera
 
-## Important
-This is a playable prototype, not a finished GTA-scale game. City names select procedurally generated city-style layouts; they are not yet accurate geographic maps of Pakistan. The game currently uses placeholder geometry and no downloaded city assets. A stable internet connection is needed to load Three.js.
+## Development note
+This is still an evolving prototype. The city blocks are procedurally generated and city selection changes the generated layout; these are not yet accurate real-world Pakistan maps. NPCs and wanted levels are simplified gameplay systems, not full GTA V-scale AI. GTA V-level realism requires substantial original 3D assets, animation, audio, map data and optimization.
