@@ -16,6 +16,10 @@ canvas{display:block}
 button{border:0;border-radius:13px;background:#e8b33e;color:#171717;font-size:19px;font-weight:bold;padding:17px;min-width:55px;touch-action:none}
 #car{background:#2375aa;color:white;padding:18px}
 #help{position:absolute;bottom:110px;left:12px;background:#172532dd;padding:9px;border-radius:8px;font-size:12px}
+#mapbox{position:absolute;right:12px;top:12px;width:118px;height:118px;
+ background:#172532dd;border:2px solid #e8b33e;border-radius:10px;z-index:5;overflow:hidden}
+#minimap{width:100%;height:100%}
+#night{position:absolute;right:12px;top:140px;z-index:5;padding:10px 12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -28,15 +32,18 @@ button{border:0;border-radius:13px;background:#e8b33e;color:#171717;font-size:19
 <option>Peshawar</option><option>Gwadar</option>
 <option>Hunza</option><option>Skardu</option>
 </select>
-<div id="info">PAKISTAN LIFE 3D<br>Loading city...</div>
+<div id="info">PAKISTAN LIFE 3D — V3<br>Loading city...</div>
 </div>
-<div id="help">WASD / Arrows: Move<br>SHIFT: Run<br>V: Enter / Exit car</div>
+<div id="help">WASD / Arrows: Move<br>SHIFT: Run | SPACE: Brake<br>V: Enter / Exit car | H: Horn</div>
+<div id="mapbox"><canvas id="minimap" width="118" height="118"></canvas></div>
+<button id="night">DAY / NIGHT</button>
+<button id="horn" style="position:absolute;right:12px;top:184px;z-index:5;padding:10px 14px;font-size:14px">HORN</button>
 <div id="controls">
 <div class="group">
 <button id="left">◀</button><button id="forward">▲</button>
 <button id="back">▼</button><button id="right">▶</button>
 </div>
-<div class="group"><button id="car">CAR</button></div>
+<div class="group"><button id="car">CAR</button><button id="brake" style="background:#d95b45;color:white">BRAKE</button></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
@@ -161,9 +168,17 @@ function hold(id,key){
 }
 hold("left","ArrowLeft"); hold("right","ArrowRight");
 hold("forward","ArrowUp"); hold("back","ArrowDown");
-addEventListener("keydown",e=>{keys[e.key]=true;if(e.key.toLowerCase()==="v")toggleCar();});
-addEventListener("keyup",e=>keys[e.key]=false);
-let driving=false,speed=0,walkTime=0;
+addEventListener("keydown",e=>{keys[e.key]=true;if(e.key.toLowerCase()==="v")toggleCar();if(e.key.toLowerCase()==="h")honk();if(e.key===" ")keys.brake=true;});
+addEventListener("keyup",e=>{keys[e.key]=false;if(e.key===" ")keys.brake=false;});
+let driving=false,speed=0,walkTime=0,nightMode=false;
+const mini=document.getElementById("minimap");
+const mctx=mini.getContext("2d");
+document.getElementById("night").onclick=()=>{
+ nightMode=!nightMode;
+ scene.background=new THREE.Color(nightMode?0x101a2b:0x9db8c8);
+ scene.fog.color.set(nightMode?0x101a2b:0x9db8c8);
+ sun.intensity=nightMode?.35:2.2;
+};
 function toggleCar(){
  if(!driving){
   myCar.position.copy(player.position); myCar.rotation.y=player.rotation.y;
@@ -174,6 +189,24 @@ function toggleCar(){
  }
 }
 document.getElementById("car").onclick=toggleCar;
+let audioContext;
+function honk(){
+ try{
+  audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
+  const osc=audioContext.createOscillator(), gain=audioContext.createGain();
+  osc.type="square"; osc.frequency.setValueAtTime(420,audioContext.currentTime);
+  osc.frequency.setValueAtTime(340,audioContext.currentTime+.16);
+  gain.gain.setValueAtTime(.0001,audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.12,audioContext.currentTime+.025);
+  gain.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+.42);
+  osc.connect(gain); gain.connect(audioContext.destination);
+  osc.start(); osc.stop(audioContext.currentTime+.44);
+ }catch(e){}
+}
+document.getElementById("horn").addEventListener("pointerdown",honk);
+const brakeButton=document.getElementById("brake");
+brakeButton.addEventListener("pointerdown",()=>keys.brake=true);
+["pointerup","pointercancel","lostpointercapture"].forEach(ev=>brakeButton.addEventListener(ev,()=>keys.brake=false));
 document.getElementById("city").onchange=e=>{
  document.getElementById("info").innerHTML="PAKISTAN LIFE 3D<br>"+e.target.value+"<br>Open World Explorer";
  player.position.set(0,0,0); myCar.position.set(0,0,0); buildCity();
@@ -188,7 +221,7 @@ function animate(){
  if(left)obj.rotation.y+=dt*(driving?1.6:2.2);
  if(right)obj.rotation.y-=dt*(driving?1.6:2.2);
  if(driving){
-  speed+=(forward?18:backward?-10:0)*dt; speed*=.985;
+  speed+=(forward?18:backward?-10:0)*dt; speed*=keys.brake?.90:.985;
   speed=Math.max(-8,Math.min(25,speed));
   obj.position.x-=Math.sin(obj.rotation.y)*speed*dt;
   obj.position.z-=Math.cos(obj.rotation.y)*speed*dt;
@@ -205,10 +238,32 @@ function animate(){
  }
  obj.position.x=Math.max(-120,Math.min(120,obj.position.x));
  obj.position.z=Math.max(-330,Math.min(330,obj.position.z));
- traffic.forEach(c=>{c.position.z+=dt*9;if(c.position.z>330)c.position.z=-330;});
+ traffic.forEach(c=>{
+  c.position.z+=dt*9;
+  if(c.position.z>330)c.position.z=-330;
+  if(driving && Math.abs(c.position.x-myCar.position.x)<2.25 &&
+     Math.abs(c.position.z-myCar.position.z)<3.0){
+    speed*=-.28;
+    myCar.position.z+=myCar.position.z<c.position.z?-1.2:1.2;
+  }
+ });
  const desired=new THREE.Vector3(obj.position.x+Math.sin(obj.rotation.y)*9,5.2,obj.position.z+Math.cos(obj.rotation.y)*9);
  camera.position.lerp(desired,.09); camera.lookAt(obj.position.x,1.5,obj.position.z);
  document.getElementById("info").innerHTML="PAKISTAN LIFE 3D<br>"+document.getElementById("city").value+"<br>"+(driving?"Driving | Speed: "+Math.round(Math.abs(speed)*4)+" km/h":"Walking");
+ // Simple live minimap: road, nearby buildings, player/car marker.
+ mctx.clearRect(0,0,118,118);
+ mctx.fillStyle="#314438";mctx.fillRect(0,0,118,118);
+ mctx.fillStyle="#555b60";mctx.fillRect(49,0,20,118);
+ mctx.strokeStyle="#e8d58b";mctx.setLineDash([5,5]);
+ mctx.beginPath();mctx.moveTo(59,0);mctx.lineTo(59,118);mctx.stroke();
+ mctx.setLineDash([]);
+ mctx.fillStyle="#e8b33e";
+ mctx.beginPath();mctx.arc(59+Math.max(-35,Math.min(35,obj.position.x*.35)),
+ 59+Math.max(-48,Math.min(48,obj.position.z*.18)),5,0,Math.PI*2);mctx.fill();
+ mctx.fillStyle="#d7d0bd";
+ for(let zz=-45;zz<=45;zz+=18){
+  mctx.fillRect(28,59+zz,9,7);mctx.fillRect(81,59+zz,9,7);
+ }
  renderer.render(scene,camera);
 }
 animate();
