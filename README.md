@@ -67,3 +67,17 @@ An original 3D open-world mobile game starter project built for **Unity 2022.3 L
 - **Stage 2 (Next):** Replace primitive placeholder meshes with modular rigged humanoid models, vehicle GLB/FBX meshes, Animator Controllers, Audio clips (engine, footsteps, rain, sirens), and baked Occlusion Culling.
 - **Stage 3:** Expand Solara Coast into full 2×2 km streamed terrain chunks, 10+ enterable interiors (hotel, mall, safehouse, garage, diner), custom story cinematics, and full weapon wheel UI.
 - **Stage 4:** Wire `INetworkTransport` to Unity Netcode for GameObjects (or Photon Fusion / Mirror) for co-op free-roam and multiplayer lobbies.
+
+## Stage 1.5 Mobile + Visual Upgrade (included in this revision)
+- Adds procedural building window panels and rooftop details.
+- Adds palm trees, sidewalks and street lamps around the starter city.
+- Adds simple original head/hair meshes to the two placeholder protagonists.
+- Adds simple cabin and wheel visuals to the starter car.
+- Adds four WheelColliders to the starter car in the Scene Builder.
+- Adds fallback on-screen touch controls (move/look, sprint, jump, attack, enter/exit, switch character, accelerate, brake and steering) so the generated scene does not depend on a separately authored UI prefab.
+
+### Important prototype limitations
+- Characters and environment details are still primitive/procedural placeholder art, not production-quality rigged models or GTA-scale assets.
+- The starter car uses WheelCollider physics, but the boat/aircraft and AI systems still need real-device tuning.
+- This project has not been compiled or tested in Unity in this environment. Open it in Unity and resolve any editor/package warnings before building an APK.
+- A computer with Unity Editor and Android Build Support is still required to produce the native APK. The Android phone can run the resulting APK; it cannot realistically build this full Unity project itself.
