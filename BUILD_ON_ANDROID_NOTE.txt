@@ -1,0 +1,1 @@
+You can store, upload and share this Unity source ZIP from an Android phone. Building the actual 3D Android APK requires Unity Editor and Android Build Support; these are not available inside a normal mobile browser. Do not expect the ZIP itself to install as an app.
