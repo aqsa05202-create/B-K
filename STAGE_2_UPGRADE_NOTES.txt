@@ -1,0 +1,17 @@
+PAKISTAN LIFE 3D — STAGE 2 INTEGRATED UPGRADE
+
+This is an update to the existing project in this same ZIP.
+
+New procedural city details:
+- Zebra crossings and pedestrian refuge islands
+- Market shopfronts, shutters, display windows and awnings
+- Traffic signal props at major junctions
+- Roadside trees, planters, benches and litter bins
+- Five moving traffic vehicles driven by waypoint AI
+
+To regenerate: open the SolaraCoast project in Unity, then choose
+Tools > Pakistan Life 3D > Build Complete City Scene.
+
+This remains a Unity source project, not a compiled APK. The generated art
+uses procedural Unity primitives and is not photorealistic asset art. Test
+traffic spacing and performance in Unity on the target Android device.

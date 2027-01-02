@@ -12,11 +12,18 @@ This is a Unity **source project**, not a prebuilt APK. It combines the original
 - Graphics settings manager with quality/FPS presets.
 
 ## New procedural visual pass
-- Road grid, dashed lane markings, sidewalks and boulevard.
+- Road grid, dashed lane markings, sidewalks, boulevard, zebra crossings and signalized junction details.
 - Downtown building blocks with window grids and rooftop utility details.
 - Residential street, hospital, police HQ, fuel station and harbor terminal landmarks.
-- Park, promenade, beach, ocean, palm trees, streetlights, bus stops and parked cars.
+- Park, promenade, beach, ocean, palm trees, streetlights, bus stops, parked cars, shopfronts, street furniture and moving traffic.
 - Fog, ambient lighting, warm directional sunlight and camera tuning.
+
+## Stage 2 upgrade included in this same ZIP
+- Market shop row with shutters, display windows and awnings.
+- Zebra crossings, pedestrian refuge islands and traffic signal props.
+- Roadside trees, planters, benches and litter bins.
+- Five moving traffic cars following a waypoint loop on the boulevard.
+- The upgrade is integrated into the existing city builder; no second project or separate ZIP is needed.
 
 ## Build the city scene
 1. Open the `SolaraCoast` folder in **Unity 2022.3 LTS** (recommended) or a compatible Unity 6 release.
